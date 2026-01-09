@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 from datetime import date, datetime
 from typing import NamedTuple
@@ -76,14 +76,34 @@ def plan_mas_perfiles(suscripciones: list[Suscripcion],
 
 #Ejerccicio 4
 def media_dias_por_plan(suscripciones: list[Suscripcion]) -> dict[str, float]:
-    diccionario = defaultdict(float)
-    
+    diccionario = defaultdict(list)
     for s in suscripciones:
         if (s.fecha_fin is not None):
-            duracion = (s.fecha_fin-s.fecha_inicio).days
-            
-            diccionario[s.tipo_plan] += 
-    return diccionario
-        
+            diccionario[s.tipo_plan].append((s.fecha_fin-s.fecha_inicio).days)
+    
+    diccionario_final = defaultdict(float)        
+    for plan, lista_dias in diccionario.items():
+        media = (sum (i for i in lista_dias))/len(lista_dias)
+        diccionario_final[plan] = media    
+    return diccionario_final
+
+#Ejercicio 5
+def addon_mas_popular_por_año(suscripciones: list[Suscripcion]) -> dict[int,str]:
+    dicc = defaultdict(list)
+    for e in suscripciones:
+        dicc[e.fecha_inicio.year].append(e.addons)
+    resultado = {}
+    for año, addon in dicc.items():
+        todos_los_addons = []
+        for sublista in addon:
+            for e in sublista:        
+                todos_los_addons.append(e)
+                conteo = Counter(todos_los_addons)
+             
+                resultado[año] =  conteo.most_common(1)[0][0] 
+    return resultado
+
+def evolucion_años(suscripciones: list[Suscripcion]) -> list[tuple[int, int]]:
+    
             
                 
